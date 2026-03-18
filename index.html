@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GUD Community — Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green-dark:#1a4a2e;
+  --green-mid:#2d6b46;
+  --green-light:#eaf3de;
+  --green-text:#3b6d11;
+  --amber:#854f0b;
+  --amber-bg:#faeeda;
+  --red:#a32d2d;
+  --red-bg:#fcebeb;
+  --blue:#185fa5;
+  --blue-bg:#e6f1fb;
+  --border:#e2e8e4;
+  --bg:#f6f8f6;
+  --card:#ffffff;
+  --text:#1a1f1c;
+  --muted:#6b7a70;
+  --sidebar-w:220px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--green-dark);color:#fff;padding:1.75rem 1.25rem;display:flex;flex-direction:column;gap:6px;position:fixed;top:0;left:0;height:100vh;}
+.logo{margin-bottom:2rem;}
+.logo .name{font-family:'DM Serif Display',serif;font-size:24px;line-height:1.15;color:#fff;}
+.logo .sub{font-size:10px;color:#9dc9a8;letter-spacing:.1em;margin-top:6px;font-weight:500;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;color:#b8d9bf;font-weight:500;transition:background .15s,color .15s;}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff;}
+.nav-item.active{background:rgba(255,255,255,.18);color:#fff;}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.sidebar-footer{margin-top:auto;font-size:11px;color:#6b9e78;padding-top:1rem;border-top:1px solid rgba(255,255,255,.1);}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;padding:2rem 2.5rem;min-height:100vh;}
+.page{display:none;}
+.page.active{display:block;}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;}
+.top-bar h1{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;color:var(--text);}
+.btn-group{display:flex;gap:8px;}
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.btn-primary{background:var(--green-dark);color:#fff;}
+.btn-primary:hover{background:var(--green-mid);}
+.btn-outline{background:#fff;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{background:var(--bg);}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.btn-danger{color:var(--red);border-color:#f5c4c4;}
+.btn-danger:hover{background:var(--red-bg);}
+
+/* METRICS */
+.metrics{display:grid;gap:14px;margin-bottom:2rem;}
+.metrics-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.metrics-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;}
+.metric .mlabel{font-size:11px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;font-weight:600;margin-bottom:10px;}
+.metric .mval{font-size:28px;font-weight:600;color:var(--text);line-height:1;}
+.metric .msub{font-size:12px;color:var(--muted);margin-top:6px;}
+.mval.red{color:var(--red);}
+.mval.amber{color:var(--amber);}
+.mval.green{color:var(--green-text);}
+
+/* CARDS & TABLE */
+.section-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:1rem;}
+.tcard{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;font-size:11px;color:var(--muted);letter-spacing:.07em;font-weight:600;padding:10px 16px;border-bottom:1px solid var(--border);background:#fafbfa;}
+td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafcfa;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;}
+.badge.good{background:var(--green-light);color:var(--green-text);}
+.badge.pending{background:var(--amber-bg);color:var(--amber);}
+.badge.action{background:var(--red-bg);color:var(--red);}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.dot.good{background:#639922;}
+.dot.pending{background:#ef9f27;}
+.dot.action{background:#e24b4a;}
+.hw-name{font-weight:600;font-size:14px;}
+.hw-addr{font-size:12px;color:var(--muted);margin-top:1px;}
+
+/* BOARD CARDS */
+.board-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.bname{font-weight:600;font-size:15px;}
+.brole{font-size:13px;color:var(--muted);margin-top:2px;}
+.bcontact{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* REVIEW CARDS */
+.review-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:10px;}
+.rname{font-weight:600;font-size:14px;}
+.rdate{font-size:12px;color:var(--muted);}
+.rtext{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.6;}
+.star{color:#e9a500;font-size:16px;}
+.star.empty{color:#ddd;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:2rem;width:420px;box-shadow:0 8px 40px rgba(0,0,0,.15);}
+.modal h2{font-family:'DM Serif Display',serif;font-size:20px;font-weight:400;margin-bottom:1.25rem;color:var(--text);}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.04em;}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;background:#fff;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border .15s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#639922;}
+.field textarea{resize:vertical;min-height:72px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;}
+.empty{color:var(--muted);font-size:13px;padding:2rem;text-align:center;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green-dark);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;z-index:999;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="name">GUD<br>Community</div>
+    <div class="sub">MANAGEMENT PORTAL</div>
+  </div>
+  <div class="nav-item active" onclick="nav('dashboard',this)"><span class="nav-icon">▦</span> Dashboard</div>
+  <div class="nav-item" onclick="nav('homeowners',this)"><span class="nav-icon">⌂</span> Homeowners</div>
+  <div class="nav-item" onclick="nav('board',this)"><span class="nav-icon">👥</span> Board Members</div>
+  <div class="nav-item" onclick="nav('reviews',this)"><span class="nav-icon">★</span> Google Reviews</div>
+  <div class="sidebar-footer">GUD Community · Arizona</div>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="top-bar">
+      <h1>Dashboard</h1>
+      <div class="btn-group">
+        <button class="btn btn-outline" onclick="nav('homeowners',document.querySelectorAll('.nav-item')[1]);openModal('add-hw')">+ Add Homeowner</button>
+        <button class="btn btn-primary" onclick="nav('board',document.querySelectorAll('.nav-item')[2]);openModal('add-board')">+ Add Board Member</button>
+      </div>
+    </div>
+    <div class="metrics metrics-4">
+      <div class="metric"><div class="mlabel">Total Homeowners</div><div class="mval" id="m-total">0</div><div class="msub">Registered in system</div></div>
+      <div class="metric"><div class="mlabel">Good Standing</div><div class="mval green" id="m-good">0</div><div class="msub">No open issues</div></div>
+      <div class="metric"><div class="mlabel">Need Attention</div><div class="mval red" id="m-attn">0</div><div class="msub">Action required</div></div>
+      <div class="metric"><div class="mlabel">Google Rating</div><div class="mval amber" id="m-rating">—</div><div class="msub" id="m-rating-sub">No reviews yet · Goal: 4.2+</div></div>
+    </div>
+    <div class="section-title">Recent Activity</div>
+    <div class="tcard"><table>
+      <thead><tr><th>HOMEOWNER</th><th>STATUS</th><th>LATEST NOTE</th><th>ACTION</th></tr></thead>
+      <tbody id="dash-tbody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- HOMEOWNERS -->
+  <div class="page" id="page-homeowners">
+    <div class="top-bar">
+      <h1>Homeowners</h1>
+      <button class="btn btn-primary" onclick="openModal('add-hw')">+ Add Homeowner</button>
+    </div>
+    <div class="tcard"><table>
+      <thead><tr><th>HOMEOWNER</th><th>STATUS</th><th>PHONE</th><th>NOTES</th><th>ACTIONS</th></tr></thead>
+      <tbody id="hw-tbody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- BOARD -->
+  <div class="page" id="page-board">
+    <div class="top-bar">
+      <h1>Board Members</h1>
+      <button class="btn btn-primary" onclick="openModal('add-board')">+ Add Board Member</button>
+    </div>
+    <div id="board-list"></div>
+  </div>
+
+  <!-- REVIEWS -->
+  <div class="page" id="page-reviews">
+    <div class="top-bar">
+      <h1>Google Reviews</h1>
+      <button class="btn btn-primary" onclick="openModal('add-review')">+ Add Review</button>
+    </div>
+    <div class="metrics metrics-2" style="margin-bottom:1.5rem;">
+      <div class="metric"><div class="mlabel">Current Rating</div><div class="mval amber" id="r-avg">—</div><div class="msub" id="r-count">No reviews logged</div></div>
+      <div class="metric"><div class="mlabel">Goal</div><div class="mval">4.2+</div><div class="msub">Target rating</div></div>
+    </div>
+    <div id="review-list"></div>
+  </div>
+
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modal-add-hw">
+  <div class="modal">
+    <h2 id="hw-modal-title">Add Homeowner</h2>
+    <div class="field"><label>FULL NAME</label><input id="hw-name" placeholder="e.g. Maria Gonzalez"/></div>
+    <div class="field"><label>ADDRESS</label><input id="hw-addr" placeholder="e.g. 4210 W Cactus Rd"/></div>
+    <div class="field"><label>PHONE</label><input id="hw-phone" placeholder="(602) 555-0000"/></div>
+    <div class="field"><label>STATUS</label>
+      <select id="hw-status">
+        <option value="good">Good Standing</option>
+        <option value="pending">Pending Issue</option>
+        <option value="action">Action Needed</option>
+      </select>
+    </div>
+    <div class="field"><label>NOTES</label><textarea id="hw-notes" placeholder="Any relevant notes..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('add-hw')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveHomeowner()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-add-board">
+  <div class="modal">
+    <h2>Add Board Member</h2>
+    <div class="field"><label>FULL NAME</label><input id="b-name" placeholder="e.g. Carlos Rivera"/></div>
+    <div class="field"><label>ROLE</label><input id="b-role" placeholder="e.g. President, Treasurer"/></div>
+    <div class="field"><label>EMAIL</label><input id="b-email" placeholder="email@example.com"/></div>
+    <div class="field"><label>PHONE</label><input id="b-phone" placeholder="(602) 555-0000"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('add-board')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBoard()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-add-review">
+  <div class="modal">
+    <h2>Add Google Review</h2>
+    <div class="field"><label>REVIEWER NAME</label><input id="rv-name" placeholder="e.g. John D."/></div>
+    <div class="field"><label>RATING</label>
+      <select id="rv-stars">
+        <option value="5">⭐⭐⭐⭐⭐ — 5 stars</option>
+        <option value="4">⭐⭐⭐⭐ — 4 stars</option>
+        <option value="3">⭐⭐⭐ — 3 stars</option>
+        <option value="2">⭐⭐ — 2 stars</option>
+        <option value="1">⭐ — 1 star</option>
+      </select>
+    </div>
+    <div class="field"><label>DATE</label><input id="rv-date" type="date"/></div>
+    <div class="field"><label>REVIEW TEXT</label><textarea id="rv-text" placeholder="What did they say?"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('add-review')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReview()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let homeowners = [], boardMembers = [], reviews = [], editingHwId = null;
+
+function load() {
+  try { const d = localStorage.getItem('gud-homeowners'); if(d) homeowners = JSON.parse(d); } catch(e){}
+  try { const d = localStorage.getItem('gud-board'); if(d) boardMembers = JSON.parse(d); } catch(e){}
+  try { const d = localStorage.getItem('gud-reviews'); if(d) reviews = JSON.parse(d); } catch(e){}
+  if(!homeowners.length) homeowners = [
+    {id:1,name:'Maria Gonzalez',addr:'4210 W Cactus Rd',phone:'',status:'good',notes:'Left 5-star review Mar 2026'},
+    {id:2,name:'Robert Thompson',addr:'4215 W Cactus Rd',phone:'',status:'pending',notes:'Late HOA payment – Jan 2026'},
+    {id:3,name:'Sandra Liu',addr:'4220 W Cactus Rd',phone:'',status:'good',notes:'Fence repair requested – Feb 2026'},
+    {id:4,name:'James Wheeler',addr:'4225 W Cactus Rd',phone:'',status:'action',notes:'Notice sent Mar 2026'},
+    {id:5,name:'Patricia Okonkwo',addr:'4230 W Cactus Rd',phone:'',status:'good',notes:''},
+    {id:6,name:'David Reyes',addr:'4235 W Cactus Rd',phone:'',status:'pending',notes:'Landscaping violation noted'},
+  ];
+  renderAll();
+}
+
+function save() {
+  localStorage.setItem('gud-homeowners', JSON.stringify(homeowners));
+  localStorage.setItem('gud-board', JSON.stringify(boardMembers));
+  localStorage.setItem('gud-reviews', JSON.stringify(reviews));
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function nav(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  el.classList.add('active');
+}
+
+function openModal(id) { document.getElementById('modal-'+id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById('modal-'+id).classList.remove('open');
+  editingHwId = null;
+  document.getElementById('hw-modal-title').textContent = 'Add Homeowner';
+  ['hw-name','hw-addr','hw-phone','hw-notes'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('hw-status').value='good';
+}
+
+// close modal on backdrop click
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click', e=>{ if(e.target===bg) bg.classList.remove('open'); });
+});
+
+function badgeHtml(status) {
+  const map = {good:['good','Good Standing'],pending:['pending','Pending Issue'],action:['action','Action Needed']};
+  const [cls,label] = map[status]||['good','Good Standing'];
+  return `<span class="badge ${cls}"><span class="dot ${cls}"></span>${label}</span>`;
+}
+
+function starsHtml(n) {
+  let s='';
+  for(let i=1;i<=5;i++) s+=`<span class="star${i>n?' empty':''}">★</span>`;
+  return s;
+}
+
+function renderAll() { renderDash(); renderHw(); renderBoard(); renderReviews(); }
+
+function renderDash() {
+  const named = homeowners.filter(h=>h.name);
+  document.getElementById('m-total').textContent = named.length;
+  document.getElementById('m-good').textContent = named.filter(h=>h.status==='good').length;
+  document.getElementById('m-attn').textContent = named.filter(h=>h.status==='action'||h.status==='pending').length;
+  const avg = reviews.length ? (reviews.reduce((a,r)=>a+parseInt(r.stars),0)/reviews.length).toFixed(1) : '—';
+  document.getElementById('m-rating').textContent = avg !== '—' ? avg+'★' : '—';
+  document.getElementById('m-rating-sub').textContent = reviews.length ? `${reviews.length} review${reviews.length>1?'s':''} · Goal: 4.2+` : 'No reviews yet · Goal: 4.2+';
+  document.getElementById('r-avg').textContent = avg !== '—' ? avg+'★' : '—';
+  document.getElementById('r-count').textContent = reviews.length ? `${reviews.length} review${reviews.length>1?'s':''}` : 'No reviews logged';
+  const tbody = document.getElementById('dash-tbody');
+  tbody.innerHTML = named.length ? named.map(h=>`
+    <tr>
+      <td><div class="hw-name">${h.name}</div><div class="hw-addr">${h.addr}</div></td>
+      <td>${badgeHtml(h.status)}</td>
+      <td style="color:#6b7a70;max-width:280px;">${h.notes||'<span style="color:#bbb">No notes</span>'}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="editHw(${h.id})">Edit</button></td>
+    </tr>`).join('') : '<tr><td colspan="4" class="empty">No homeowners yet</td></tr>';
+}
+
+function renderHw() {
+  const tbody = document.getElementById('hw-tbody');
+  const list = homeowners.filter(h=>h.name);
+  tbody.innerHTML = list.length ? list.map(h=>`
+    <tr>
+      <td><div class="hw-name">${h.name}</div><div class="hw-addr">${h.addr}</div></td>
+      <td>${badgeHtml(h.status)}</td>
+      <td style="color:#6b7a70">${h.phone||'—'}</td>
+      <td style="color:#6b7a70;max-width:220px;">${h.notes||'—'}</td>
+      <td><div style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="editHw(${h.id})">Edit</button>
+        <button class="btn btn-outline btn-sm btn-danger" onclick="deleteHw(${h.id})">Delete</button>
+      </div></td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty">No homeowners added yet. Click "+ Add Homeowner" to get started.</td></tr>';
+}
+
+function renderBoard() {
+  const el = document.getElementById('board-list');
+  el.innerHTML = boardMembers.length ? boardMembers.map((b,i)=>`
+    <div class="board-card">
+      <div>
+        <div class="bname">${b.name}</div>
+        <div class="brole">${b.role||'Board Member'}</div>
+        <div class="bcontact">${[b.email,b.phone].filter(Boolean).join(' · ')}</div>
+      </div>
+      <button class="btn btn-outline btn-sm btn-danger" onclick="deleteBoard(${i})">Remove</button>
+    </div>`).join('') : '<div class="empty">No board members added yet.</div>';
+}
+
+function renderReviews() {
+  const el = document.getElementById('review-list');
+  el.innerHTML = reviews.length ? reviews.map((r,i)=>`
+    <div class="review-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="rname">${r.name}</div>
+          <div style="margin-top:3px;">${starsHtml(parseInt(r.stars))}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="rdate">${r.date||''}</span>
+          <button class="btn btn-outline btn-sm btn-danger" onclick="deleteReview(${i})">Remove</button>
+        </div>
+      </div>
+      ${r.text?`<div class="rtext">${r.text}</div>`:''}
+    </div>`).join('') : '<div class="empty">No reviews logged yet. Add reviews to track your Google rating.</div>';
+}
+
+function saveHomeowner() {
+  const name = document.getElementById('hw-name').value.trim();
+  if(!name) { alert('Please enter a name.'); return; }
+  if(editingHwId) {
+    const hw = homeowners.find(h=>h.id===editingHwId);
+    if(hw){hw.name=name;hw.addr=document.getElementById('hw-addr').value.trim();hw.phone=document.getElementById('hw-phone').value.trim();hw.status=document.getElementById('hw-status').value;hw.notes=document.getElementById('hw-notes').value.trim();}
+    toast('Homeowner updated');
+  } else {
+    homeowners.push({id:Date.now(),name,addr:document.getElementById('hw-addr').value.trim(),phone:document.getElementById('hw-phone').value.trim(),status:document.getElementById('hw-status').value,notes:document.getElementById('hw-notes').value.trim()});
+    toast('Homeowner added');
+  }
+  save(); renderAll(); closeModal('add-hw');
+}
+
+function editHw(id) {
+  const hw = homeowners.find(h=>h.id===id);
+  if(!hw) return;
+  editingHwId = id;
+  document.getElementById('hw-modal-title').textContent = 'Edit Homeowner';
+  document.getElementById('hw-name').value = hw.name;
+  document.getElementById('hw-addr').value = hw.addr;
+  document.getElementById('hw-phone').value = hw.phone||'';
+  document.getElementById('hw-status').value = hw.status;
+  document.getElementById('hw-notes').value = hw.notes||'';
+  openModal('add-hw');
+}
+
+function deleteHw(id) {
+  if(!confirm('Remove this homeowner?')) return;
+  homeowners = homeowners.filter(h=>h.id!==id);
+  save(); renderAll(); toast('Homeowner removed');
+}
+
+function saveBoard() {
+  const name = document.getElementById('b-name').value.trim();
+  if(!name) { alert('Please enter a name.'); return; }
+  boardMembers.push({name,role:document.getElementById('b-role').value.trim(),email:document.getElementById('b-email').value.trim(),phone:document.getElementById('b-phone').value.trim()});
+  save(); renderAll(); closeModal('add-board');
+  ['b-name','b-role','b-email','b-phone'].forEach(f=>document.getElementById(f).value='');
+  toast('Board member added');
+}
+
+function deleteBoard(i) {
+  if(!confirm('Remove this board member?')) return;
+  boardMembers.splice(i,1); save(); renderBoard(); toast('Board member removed');
+}
+
+function saveReview() {
+  const name = document.getElementById('rv-name').value.trim();
+  if(!name) { alert('Please enter a reviewer name.'); return; }
+  reviews.unshift({name,stars:document.getElementById('rv-stars').value,date:document.getElementById('rv-date').value,text:document.getElementById('rv-text').value.trim()});
+  save(); renderAll(); closeModal('add-review');
+  ['rv-name','rv-date','rv-text'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('rv-stars').value='5';
+  toast('Review added');
+}
+
+function deleteReview(i) {
+  if(!confirm('Remove this review?')) return;
+  reviews.splice(i,1); save(); renderAll(); toast('Review removed');
+}
+
+load();
+</script>
+</body>
+</html>
